@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+.reportwork/
+.report392/
+.report398/
+supabase/.temp/
+supabase/.branches/
+*.local
+
+# Hosting state, logs, editor and operating-system files
+.netlify/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local coursework, research, and generated report artifacts
+reports/
+research/
+.report*/
+~$*
