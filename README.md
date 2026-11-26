@@ -26,6 +26,7 @@ For a new Supabase project, run these SQL files once in SQL Editor, in this orde
 5. `supabase/migrations/20261125000600_qr_check_in.sql`
 6. `supabase/migrations/20261125000700_attendance_reports.sql`
 7. `supabase/migrations/20261126000100_disable_default_lecturer_code.sql`
+8. `supabase/migrations/20261126000200_camera_link_login_window.sql`
 
 Migration 002 is retained as historical database migration history; skip it on new installations and never apply it after 003. On an existing database, apply only migrations that have not already run. Do not rerun the foundation or the revised migration 005 on an existing installation.
 
@@ -54,6 +55,10 @@ Changing a build environment variable requires a new deploy. Give preview deploy
 Netlify references: [Vite deployment](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/), [build environment variables](https://docs.netlify.com/build/configure-builds/environment-variables/).
 
 ## Secrets and application behavior
+
+Attendance QR codes open `/check-in` on the origin displaying the lecturer's QR (production: `https://unismartattend.netlify.app`). Students can scan with their phone camera, open the link, sign in, and receive a confirmed check-in without finding the session manually. Signed-in students check in immediately. The in-app scanner accepts these links and older internal QR payloads. The token stays in the URL fragment across sign-in and is not included in hosting requests; no login credentials are placed in QR codes.
+
+Migration `20261126000200_camera_link_login_window.sql` gives each rotating code up to two minutes of validity to allow time for login, capped by the attendance window deadline. Codes still rotate every 15 seconds. This increases the time a shared code can be reused; expired codes require another scan. Students must already have selected the course before the session started. Closed/cancelled sessions and ineligible accounts cannot check in. Apply this migration once to existing databases before using the new flow; no Netlify environment variable or new Auth redirect URL is required for `/check-in` because password login stays on that page.
 
 `.env` stays local. Only the two browser-safe values shown above are required for hosting. Every `VITE_` value is public in the browser bundle; environment variables do not hide frontend keys from visitors. Never add a Supabase secret/service-role key, database password, or lecturer registration code to frontend variables, source, or Netlify build configuration. Authorization is enforced by Supabase RLS and protected database functions.
 

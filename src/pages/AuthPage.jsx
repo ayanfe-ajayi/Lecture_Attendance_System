@@ -7,7 +7,7 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import { supabase } from '../lib/supabase.js';
 import { friendlyError, validateRegistration } from '../lib/validation.js';
 
-export function AuthPage() {
+export function AuthPage({ attendanceLogin = false }) {
   const { pathname } = useLocation();
   const lecturer = pathname.startsWith('/lecturer/');
   const mode = pathname.endsWith('/register') ? 'register' : pathname === '/forgot-password' ? 'reset' : 'login';
@@ -70,6 +70,7 @@ export function AuthPage() {
     </section>
     <main className="auth-main"><div className="mobile-brand"><Brand /></div><div className="auth-form-wrap">
       <h2>{mode === 'register' ? `Create ${lecturer ? 'lecturer' : 'student'} account` : mode === 'reset' ? 'Reset password' : lecturer ? 'Lecturer sign in' : 'Sign in'}</h2>
+      {attendanceLogin && <p className="subtitle">Sign in with your student account to record attendance for the code you scanned. If it expires while you sign in, scan the lecturer’s current code again.</p>}
       {mode === 'reset' && <p className="subtitle">Enter your email to receive a password reset link.</p>}
       <Feedback error={error} message={message} />
       <form onSubmit={submit} className="form-stack">
